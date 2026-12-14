@@ -48,17 +48,13 @@ pipeline {
                 sh 'sleep 5 && curl -sf http://localhost:8000/api/v1/users && curl -sf http://localhost:8000/api/v1/orders && curl -sf http://localhost:8000/api/v1/payments'
             }
         }
+
         stage('6. Deploy to Kubernetes Cluster') {
             steps {
                 sh '''
-                    echo "Configuring proper Kubernetes context..."
-                    mkdir -p ~/.kube
-                    
-                    # Minikube ka config local user se copy karo taaki kubectl seedha cluster se baat kare
-                    if [ -f /home/manish_kumar/.kube/config ]; then
-                        cp /home/manish_kumar/.kube/config ~/.kube/config
-                        chmod 600 ~/.kube/config
-                    fi
+                    set -e
+                    echo "Syncing Jenkins kubeconfig and Minikube certificates..."
+                    sudo /home/manish_kumar/devops-projects/cloud-native-cicd-automation-platform/scripts/sync-jenkins-kubeconfig.sh
 
                     # Ensure karo ki context minikube par set ho
                     kubectl config use-context minikube
